@@ -1,0 +1,31 @@
+.grid {
+    padding-top: 30px;
+    width: 700px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    flex-direction: column;
+    margin: 0 auto;
+}
+
+.workout-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-top: 0;
+}
+
+.mock_image {
+    background-color: #7FAEDB;
+    width: 300px;
+    height: 300px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    flex-direction: column;
+    margin: 30px;
+    border-radius: 25px;
+    border-width: 2px;
+    border-color: #104760;
+    border-style: solid;
+}
