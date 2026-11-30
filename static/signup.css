@@ -1,0 +1,28 @@
+.h1{
+    text-align: center;
+}
+
+.login_link {
+    color: black;
+    text-decoration: none;
+    padding: 10px 15px;
+    background-color: #7FAEDB;
+    border: 1px solid #104760;
+    border-radius: 0;
+    font-size: 14px;
+}
+
+.HL_btn {
+    color: black;
+    text-decoration: none;
+    padding: 10px 15px;
+    background-color: #7FAEDB;
+    border: 1px solid #104760;
+    border-radius: 0;
+    font-size: 14px;
+}
+
+button:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}

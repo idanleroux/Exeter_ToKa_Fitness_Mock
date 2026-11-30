@@ -76,6 +76,7 @@ def create_session(user_id):
         path="/"
     )
 
+    print("SESSION CREATED")
     return response
 
 

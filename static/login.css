@@ -1,3 +1,13 @@
 .h1{
     text-align: center;
 }
+
+.signup_link {
+    color: black;
+    text-decoration: none;
+    padding: 10px 15px;
+    background-color: #7FAEDB;
+    border: 1px solid #104760;
+    border-radius: 0;
+    font-size: 14px;
+}

@@ -44,11 +44,40 @@ def check_email(user_email, user_password):
     """, (user_email,)).fetchone()
 
     conn.close()
+    conn.commit()
+
+    if user is None:
+        return "No user with that email exists"
 
     if user and user["password"] == user_password:
         return user["user_id"]
 
+    if user and user["password"] != user_password:
+        return "Incorrect password"
+
     return None
+
+def signup(user_email, user_password):
+    conn = sqlite3.connect(DATABASE)
+    conn.row_factory = sqlite3.Row
+
+    c_email = conn.execute("""
+    SELECT user_id FROM users WHERE email = ?
+    """, (user_email,)).fetchone()
+
+    if c_email is None:
+        conn.execute("""
+        INSERT INTO users (email, password, account_type)
+        VALUES (?, ?)
+        """, (user_email, user_password, "free"))
+
+        new_id = conn.execute("""
+        SELECT user_id FROM users WHERE email = ?
+        """, (user_email,))
+
+        return new_id
+
+    return "Email already in use"
 
 # Load current user on every request
 @app.before_request
@@ -63,7 +92,6 @@ def index():
 # Workouts
 @app.route("/workouts")
 def workouts():
-
     if g.user is None:
         return redirect(url_for("login"))
 
@@ -210,6 +238,20 @@ def logout():
         )
         return response
     return render_template("logout.html")
+
+@app.route("/signup", methods=["GET", "POST"])
+def signup():
+    if request.method == "POST":
+        user_id = signup(
+            request.form["email"],
+            request.form["password"]
+        )
+        if user_id is not None:
+            print("#################### SIGNUP SUCCESSFUL ####################")
+            return create_session(user_id)
+        print("#################### SIGNUP FAILED ####################")
+        return render_template("signup.html")
+    return render_template("signup.html")
 
 if __name__ == "__main__":
     app.run(debug=True)

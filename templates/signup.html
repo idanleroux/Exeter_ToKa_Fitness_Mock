@@ -10,14 +10,33 @@
 <body>
     {% include 'navbar.html' %}
     <div class="Login-form">
+        <h1 class="h1">Welcome to ToKa Fitness, please Login or Signup!</h1>
         <form method="POST">
-            <input type="text" name="username"
-        placeholder="Username" required>
-            <input type="password" name="password"
-        placeholder="Password" required>
-            <button class="submit_btn" type="submit">Login</button>
-        </form>
-    </div>
+            <p>please fill in your email:</p>
+            <input type="text" name="email" placeholder="Email" required>
+            <p>please fill in your password:</p>
+            <input type="password" name="password" placeholder="Password" required>
+            <p></p>
+            <input id="TnC_btn" type="button" class="pretty_btn" value="Accept T&Cs?" required>
+            <button id="submit_btn" class="pretty_btn" type="submit" disabled>Signup</button>
+            </form>
+        <p></p>
+        <a class="login_link" href="{{ url_for('login') }}">Login instead?</a>
 
+        <script>
+            const TnC_btn = document.getElementById("TnC_btn");
+            const submit_btn = document.getElementById("submit_btn");
+
+            // When the first button is clicked:
+            TnC_btn.addEventListener("click", () => {
+            // Visually highlight the first button
+                TnC_btn.classList.add("selected");
+                TnC_btn.value = "Accepted T&Cs";
+                // Unlock the second button so it can now be clicked
+                submit_btn.disabled = false;
+            });
+        </script>
+
+    </div>
 </body>
 </html>

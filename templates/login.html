@@ -13,13 +13,13 @@
         <h1 class="h1">Welcome to ToKa Fitness, please Login or Signup!</h1>
         <form method="POST">
             <p>please fill in your email:</p>
-            <input type="text" name="email"
-        placeholder="Email" required>
+            <input type="text" name="email" placeholder="Email" required>
             <p>please fill in your password:</p>
-            <input type="password" name="password"
-        placeholder="Password" required>
-            <button class="submit_btn" type="submit">Login</button>
+            <input type="password" name="password" placeholder="Password" required>
+            <button class="pretty_btn" type="submit">Login</button>
             </form>
+        <p></p>
+        <a class="signup_link" href="{{ url_for('signup') }}">Signup instead?</a>
     </div>
 </body>
 </html>
