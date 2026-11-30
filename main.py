@@ -40,11 +40,12 @@ def check_email(user_email, user_password):
     user = conn.execute("""
         SELECT user_id, password
         FROM users
+        
         WHERE email = ?
     """, (user_email,)).fetchone()
 
-    conn.close()
     conn.commit()
+    conn.close()
 
     if user is None:
         return "No user with that email exists"
@@ -57,7 +58,7 @@ def check_email(user_email, user_password):
 
     return None
 
-def signup(user_email, user_password):
+def signup_func(user_email, user_password):
     conn = sqlite3.connect(DATABASE)
     conn.row_factory = sqlite3.Row
 
@@ -68,12 +69,15 @@ def signup(user_email, user_password):
     if c_email is None:
         conn.execute("""
         INSERT INTO users (email, password, account_type)
-        VALUES (?, ?)
+        VALUES (?, ?, ?)
         """, (user_email, user_password, "free"))
 
         new_id = conn.execute("""
         SELECT user_id FROM users WHERE email = ?
-        """, (user_email,))
+        """, (user_email,)).fetchone()["user_id"]
+
+        conn.commit()
+        conn.close()
 
         return new_id
 
@@ -190,11 +194,12 @@ def advice():
 # Community
 @app.route("/community")
 def community():
-
     if g.user is None:
+        print("#################### NOT LOGGED IN ####################")
         return redirect(url_for("login"))
 
     if g.user["account_type"] != "premium":
+        print("#################### NOT PREMIUM ####################")
         return redirect(url_for("premium_required"))
 
     return render_template("P_community.html")
@@ -202,6 +207,9 @@ def community():
 # Login
 @app.route("/login", methods=["GET", "POST"])
 def login():
+    if g.user is not None:
+        print("#################### ALREADY LOGGED IN ####################")
+        return redirect(url_for("logout"))
     if request.method == "POST":
         user_id = check_email(
             request.form["email"],
@@ -225,6 +233,9 @@ def premium_required():
 # Logout
 @app.route("/logout", methods=["GET", "POST"])
 def logout():
+    if g.user is None:
+        print("#################### NOT LOGGED IN ####################")
+        return redirect(url_for("login"))
 
     if request.method == "POST":
         destroy_session()
@@ -237,12 +248,16 @@ def logout():
             path="/"
         )
         return response
-    return render_template("logout.html")
+    return render_template("L_logout.html")
 
 @app.route("/signup", methods=["GET", "POST"])
 def signup():
+    if g.user is not None:
+        print("#################### ALREADY LOGGED IN ####################")
+        return redirect(url_for("logout"))
+
     if request.method == "POST":
-        user_id = signup(
+        user_id = signup_func(
             request.form["email"],
             request.form["password"]
         )

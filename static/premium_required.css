@@ -1,0 +1,8 @@
+.Center {
+    justify-content: center;
+    display: flex;
+}
+
+.sorry_text {
+    text-align: center;
+}
