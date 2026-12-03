@@ -15,6 +15,8 @@ from flask import (
     make_response
 )
 
+from werkzeug.security import generate_password_hash, check_password_hash
+
 ################ IMPORT .PYs ################
 
 from sessions import (
@@ -69,7 +71,7 @@ def check_email(user_email, user_password):
 
     return None
 
-def signup_func(user_email, user_password):
+def signup_func(user_email, hashed_user_password):
     conn = sqlite3.connect(DATABASE)
     conn.row_factory = sqlite3.Row
 
@@ -81,7 +83,7 @@ def signup_func(user_email, user_password):
         conn.execute("""
         INSERT INTO users (email, password, account_type)
         VALUES (?, ?, ?)
-        """, (user_email, user_password, "free"))
+        """, (user_email, hashed_user_password, "free"))
 
         new_id = conn.execute("""
         SELECT user_id FROM users WHERE email = ?
@@ -216,9 +218,10 @@ def signup():
         return redirect(url_for("logout"))
 
     if request.method == "POST":
+        hashed_password = generate_password_hash(request.form["password"])
         user_id = signup_func(
             request.form["email"],
-            request.form["password"]
+            hashed_password
         )
         if user_id is not None:
             print("#################### SIGNUP SUCCESSFUL ####################")
