@@ -7,6 +7,11 @@
     <link rel="stylesheet" href="/static/P_pt_sessions.css">
     <title>Title</title>
 </head>
+<script>
+  if (window.history.replaceState) {
+    window.history.replaceState(null, null, window.location.href);
+  }
+</script>
 <body>
     {% include 'navbar.html' %}
     <div class="page_grid">

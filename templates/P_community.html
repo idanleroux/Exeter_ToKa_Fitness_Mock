@@ -7,7 +7,37 @@
     <link rel="stylesheet" href="/static/P_community.css">
     <title>Title</title>
 </head>
+<script>
+  if (window.history.replaceState) {
+    window.history.replaceState(null, null, window.location.href);
+  }
+</script>
 <body>
     {% include 'navbar.html' %}
+    <div class="page_grid">
+        <h1>Community Hub</h1>
+        <div class="post_box">
+            <form method="POST">
+                <p>Title</p>
+                <input class="pretty_select" type="text" name="title" value="Add title" required>
+                <p>Description</p>
+                <input class="pretty_select" type="text" name="description" value="Add description" required>
+                <div>
+                    {{ r_result }}
+                </div>
+            </form>
+
+            <div class="pad">
+                {% for item in published_posts %}
+                    <div class="post_title">
+                        {{ item['post_title'] }}
+                    </div>
+                    <div class="post_description">
+                        {{ item['post_description'] }}
+                    </div>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
 </body>
 </html>

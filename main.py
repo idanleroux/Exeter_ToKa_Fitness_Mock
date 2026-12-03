@@ -1,6 +1,7 @@
 import sqlite3
 import os
 from email import message
+from unittest import result
 
 from flask import (
     Flask,
@@ -117,6 +118,27 @@ def get_bookings():
     conn.close()
     return bookings
 
+def get_all_posts():
+    conn = sqlite3.connect(DATABASE)
+    conn.row_factory = sqlite3.Row
+
+    community_posts = conn.execute("SELECT * FROM community_posts")
+
+    return community_posts
+
+def make_new_post(title, description):
+    conn = sqlite3.connect(DATABASE)
+    conn.row_factory = sqlite3.Row
+
+    conn.execute("""
+                 INSERT INTO community_posts (post_title, post_description)
+                 VALUES (?, ?)
+                 """,
+                 (title, description))
+    conn.commit()
+    conn.close()
+
+
 # Load current user on every request
 @app.before_request
 def before_request():
@@ -131,6 +153,7 @@ def index():
 @app.route("/workouts")
 def workouts():
     if g.user is None:
+        print("#################### NOT LOGGED IN ####################")
         return redirect(url_for("login"))
 
     return render_template("L_workouts.html")
@@ -138,15 +161,15 @@ def workouts():
 # Premium PT sessions
 @app.route("/sessions", methods=["GET", "POST"])
 def sessions():
-
     if g.user is None:
+        print("#################### NOT LOGGED IN ####################")
         return redirect(url_for("login"))
 
     if g.user["account_type"] != "premium":
+        print("#################### NOT PREMIUM ####################")
         return redirect(url_for("premium_required"))
 
     s_message = "Enter details for your booking"
-    bookings = get_bookings()
 
     if request.method == "POST":
         i_time = request.form.get("time")
@@ -155,12 +178,10 @@ def sessions():
 
         if not all([i_time, i_location, i_activity]):
             s_message = "You need to select time, location, activity"
-            return render_template("P_pt_sessions.html", s_message=s_message, bookings=bookings)
-
         else:
             s_message = add_booking(i_time, i_location, i_activity)
-            return render_template("P_pt_sessions.html", s_message=s_message, bookings=bookings)
 
+    bookings = get_bookings()
     return render_template("P_pt_sessions.html", s_message=s_message, bookings=bookings)
 
 # Diets
@@ -168,6 +189,7 @@ def sessions():
 def diets():
 
     if g.user is None:
+        print("#################### NOT LOGGED IN ####################")
         return redirect(url_for("login"))
 
     meal_plan = None
@@ -242,8 +264,10 @@ def advice():
     return render_template("advice.html")
 
 # Community
-@app.route("/community")
+@app.route("/community", methods=["GET", "POST"])
 def community():
+    r_result = "Make a new post : )"
+
     if g.user is None:
         print("#################### NOT LOGGED IN ####################")
         return redirect(url_for("login"))
@@ -252,7 +276,18 @@ def community():
         print("#################### NOT PREMIUM ####################")
         return redirect(url_for("premium_required"))
 
-    return render_template("P_community.html")
+    if request.method == "POST":
+        title = request.form.get("title")
+        description = request.form.get("description")
+
+        if not all([title, description]):
+            r_result = "You need to add a title and a description"
+        else:
+            make_new_post(title, description)
+            r_result = "Post created"
+
+    published_posts = get_all_posts()
+    return render_template("P_community.html", published_posts=published_posts, r_result=r_result)
 
 # Login
 @app.route("/login", methods=["GET", "POST"])
@@ -277,6 +312,7 @@ def login():
 @app.route("/premium-required")
 def premium_required():
     if g.user is None:
+        print("#################### NOT LOGGED IN ####################")
         return redirect(url_for("login"))
     return render_template("premium_required.html")
 
