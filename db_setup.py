@@ -27,7 +27,7 @@ def db_make():
 
     cursor.execute("""
         CREATE TABLE IF NOT EXISTS pt_sessions (
-            user_id INTEGER PRIMARY KEY,
+            user_id INTEGER,
             time TIMESTAMP NOT NULL,
             location VARCHAR(64) NOT NULL,
             activity VARCHAR(64) NOT NULL

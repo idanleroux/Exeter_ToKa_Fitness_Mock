@@ -1,0 +1,43 @@
+.pretty_select option {
+    color: black;
+    background-color: #7FAEDB;
+    border-width: 1px;
+    border-color: #104760;
+}
+
+.pretty_select {
+    color: black;
+    background-color: #7FAEDB;
+    width: 200px;
+    font-size: 20px;
+    border-width: 1px;
+    border-color: #104760;
+}
+
+.page_grid {
+    padding-top: 30px;
+    width: 700px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    flex-direction: column;
+    margin: 0 auto;
+}
+
+.booking {
+    background-color: #7FAEDB;
+    text-align: center;
+    border-width: 1px;
+    border-color: #104760;
+    border-style: solid;
+    width: 250px;
+}
+
+.pad {
+    justify-content: center;
+    align-items: center;
+    flex-direction: column;
+    display: flex;
+    gap: 10px;
+    padding: 20px;
+}

@@ -14,26 +14,36 @@
         <div class="pt_box">
             <form method="POST">
                 <p>Time</p>
-                <input type="time" required>
+                <input class="pretty_select" type="time" name="time" required>
                 <p>location</p>
-                <select id="location" name="location" required>
-                    <option value="Gym 1"></option>>
-                    <option value="Gym 2"></option>
-                    <option value="Room A"></option>
-                    <option value="Room B"></option>
+                <select class="pretty_select" id="location" name="location" required>
+                    <option value="Gym 1">Gym 1</option>
+                    <option value="Gym 2">Gym 2</option>
+                    <option value="Room A">Room A</option>
+                    <option value="Room B">Room B</option>
                 </select>
                 <p>Activity</p>
-                <select id="activity" name="activity" required>
-                    <option value="Cardio"></option>>
-                    <option value="Strength"></option>
-                    <option value="Yoga"></option>
-                    <option value="Recovery"></option>
-                    <option value="Custom"></option>
+                <select class="pretty_select" id="activity" name="activity" required>
+                    <option value="Cardio">Cardio</option>
+                    <option value="Strength">Strength</option>
+                    <option value="Yoga">Yoga</option>
+                    <option value="Recovery">Recovery</option>
+                    <option value="Custom">Custom</option>
                 </select>
-                <button class="pretty_btn" type="submit">Login</button>
+                <button class="pretty_btn" type="submit">Add</button>
+
+                <div>
+                    {{ s_message }}
+                </div>
 
             </form>
-            
+            <div class="pad">
+                {% for item in bookings %}
+                    <div class="booking">
+                        {{ item['time'] }} - {{ item['location'] }} ({{ item['activity'] }})
+                    </div>
+                {% endfor %}
+            </div>
         </div>
     </div>
 </body>

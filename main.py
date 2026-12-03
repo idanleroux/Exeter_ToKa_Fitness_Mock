@@ -1,5 +1,6 @@
 import sqlite3
 import os
+from email import message
 
 from flask import (
     Flask,
@@ -83,6 +84,39 @@ def signup_func(user_email, user_password):
 
     return "Email already in use"
 
+
+def add_booking(i_time, i_location, i_activity):
+    i_user_id = g.user["user_id"]
+    conn = sqlite3.connect(DATABASE)
+    conn.row_factory = sqlite3.Row
+
+    conn.execute(
+        """
+        INSERT INTO pt_sessions (user_id, time, location, activity)
+        VALUES (?, ?, ?, ?)
+        """,
+        (i_user_id, i_time, i_location, i_activity)
+    )
+
+    conn.commit()
+    conn.close()
+
+    return "Added your booking successfully"
+
+
+def get_bookings():
+    current_user_id = g.user["user_id"]
+    conn = sqlite3.connect(DATABASE)
+    conn.row_factory = sqlite3.Row
+
+    bookings = conn.execute(
+        "SELECT * FROM pt_sessions WHERE user_id = ?",
+        (current_user_id,)
+    ).fetchall()
+
+    conn.close()
+    return bookings
+
 # Load current user on every request
 @app.before_request
 def before_request():
@@ -102,7 +136,7 @@ def workouts():
     return render_template("L_workouts.html")
 
 # Premium PT sessions
-@app.route("/sessions")
+@app.route("/sessions", methods=["GET", "POST"])
 def sessions():
 
     if g.user is None:
@@ -111,7 +145,23 @@ def sessions():
     if g.user["account_type"] != "premium":
         return redirect(url_for("premium_required"))
 
-    return render_template("P_pt_sessions.html")
+    s_message = "Enter details for your booking"
+    bookings = get_bookings()
+
+    if request.method == "POST":
+        i_time = request.form.get("time")
+        i_location = request.form.get("location")
+        i_activity = request.form.get("activity")
+
+        if not all([i_time, i_location, i_activity]):
+            s_message = "You need to select time, location, activity"
+            return render_template("P_pt_sessions.html", s_message=s_message, bookings=bookings)
+
+        else:
+            s_message = add_booking(i_time, i_location, i_activity)
+            return render_template("P_pt_sessions.html", s_message=s_message, bookings=bookings)
+
+    return render_template("P_pt_sessions.html", s_message=s_message, bookings=bookings)
 
 # Diets
 @app.route("/diets", methods=["GET", "POST"])
