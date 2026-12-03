@@ -19,21 +19,27 @@
         <div class="post_box">
             <form method="POST">
                 <p>Title</p>
-                <input class="pretty_select" type="text" name="title" value="Add title" required>
+                <input class="pretty_select" type="text" name="title" placeholder="Add title" required>
                 <p>Description</p>
-                <input class="pretty_select" type="text" name="description" value="Add description" required>
+                <input class="pretty_select" type="text" name="description" placeholder="Add description" required>
                 <div>
+                    <p></p>
                     {{ r_result }}
+                    <p></p>
                 </div>
+                <button class="pretty_btn" type="submit">Post</button>
             </form>
 
             <div class="pad">
                 {% for item in published_posts %}
-                    <div class="post_title">
-                        {{ item['post_title'] }}
-                    </div>
-                    <div class="post_description">
-                        {{ item['post_description'] }}
+                    <div class="post_item">
+                        <div class="post_header">
+                            <h1>{{ item['post_title'] }}</h1>
+                            <div class="post_img">
+                                <p>Post image placeholder</p>
+                            </div>
+                        </div>
+                        <p>{{ item['post_description'] }}</p>
                     </div>
                 {% endfor %}
             </div>

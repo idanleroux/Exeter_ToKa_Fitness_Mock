@@ -21,7 +21,7 @@ def db_make():
         CREATE TABLE IF NOT EXISTS community_posts (
             post_title VARCHAR(64) NOT NULL,
             post_description VARCHAR(64) NOT NULL,
-            post_image VARCHAR(256) NOT NULL
+            post_image VARCHAR(256)
         )
     """)
 
