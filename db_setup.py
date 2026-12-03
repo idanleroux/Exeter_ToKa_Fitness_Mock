@@ -4,6 +4,10 @@ import os
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
 DATABASE = os.path.join(BASE_DIR, "database.db")
 
+################ DATABASE SETUP FUNCTIONS ################
+
+################ MAKING THE DATABASE TABLES ################
+
 def db_make():
     conn = sqlite3.connect(DATABASE)
     cursor = conn.cursor()
@@ -44,6 +48,8 @@ def db_make():
     conn.commit()
     conn.close()
 
+################ ADDING START CONTENT ################
+
 def db_seed():
     conn = sqlite3.connect(DATABASE)
     cursor = conn.cursor()
@@ -76,9 +82,13 @@ def db_seed():
     conn.commit()
     conn.close()
 
+################ RUNNING BOTH SETUP FUNCTIONS ################
+
 def do_both():
     db_make()
     db_seed()
+
+################ ON RUN ################
 
 if __name__ == "__main__":
     do_both()
