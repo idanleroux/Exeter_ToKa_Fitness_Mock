@@ -247,11 +247,13 @@ def signup():
 
 # Login
 
+
 @app.route("/login", methods=["GET", "POST"])
 def login():
 
     if g.user is not None:
-        return redirect(url_for("index"))
+        print("#################### ALREADY LOGGED IN ####################")
+        return redirect(url_for("logout"))
 
     if request.method == "POST":
 
