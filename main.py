@@ -45,6 +45,7 @@ init_sessions()
 ################ FUNCTIONS SECTION ################
 
 # Login / signup functions
+
 def check_email(user_email, user_password):
 
     conn = sqlite3.connect(DATABASE)
@@ -53,48 +54,47 @@ def check_email(user_email, user_password):
     user = conn.execute("""
         SELECT user_id, password
         FROM users
-        
         WHERE email = ?
     """, (user_email,)).fetchone()
 
-    conn.commit()
     conn.close()
 
     if user is None:
-        return "No user with that email exists"
+        return None
 
-    if user and user["password"] == user_password:
+    if check_password_hash(user["password"], user_password):
         return user["user_id"]
-
-    if user and user["password"] != user_password:
-        return "Incorrect password"
 
     return None
 
+
 def signup_func(user_email, hashed_user_password):
+
     conn = sqlite3.connect(DATABASE)
     conn.row_factory = sqlite3.Row
 
     c_email = conn.execute("""
-    SELECT user_id FROM users WHERE email = ?
+        SELECT user_id FROM users WHERE email = ?
     """, (user_email,)).fetchone()
 
-    if c_email is None:
-        conn.execute("""
+    if c_email is not None:
+        conn.close()
+        return None
+
+    conn.execute("""
         INSERT INTO users (email, password, account_type)
         VALUES (?, ?, ?)
-        """, (user_email, hashed_user_password, "free"))
+    """, (user_email, hashed_user_password, "free"))
 
-        new_id = conn.execute("""
+    new_id = conn.execute("""
         SELECT user_id FROM users WHERE email = ?
-        """, (user_email,)).fetchone()["user_id"]
+    """, (user_email,)).fetchone()["user_id"]
 
-        conn.commit()
-        conn.close()
+    conn.commit()
+    conn.close()
 
-        return new_id
+    return new_id
 
-    return "Email already in use"
 
 # Booking / sessions functions
 def add_booking(i_time, i_location, i_activity):
@@ -203,6 +203,21 @@ def get_meals(code):
 def before_request():
     load_user()
 
+# Prevent browsers caching logged-in pages
+@app.after_request
+def prevent_cache(response):
+
+    if getattr(g, "user", None) is not None:
+
+        response.headers["Cache-Control"] = (
+            "no-store, no-cache, must-revalidate, private"
+        )
+
+        response.headers["Pragma"] = "no-cache"
+        response.headers["Expires"] = "0"
+
+    return response
+
 ################ FREE ACCESS PAGES ################
 
 # Homepage
@@ -215,7 +230,7 @@ def index():
 def signup():
     if g.user is not None:
         print("#################### ALREADY LOGGED IN ####################")
-        return redirect(url_for("logout"))
+        return redirect(url_for("index"))
 
     if request.method == "POST":
         hashed_password = generate_password_hash(request.form["password"])
@@ -231,21 +246,27 @@ def signup():
     return render_template("signup.html")
 
 # Login
+
 @app.route("/login", methods=["GET", "POST"])
 def login():
+
     if g.user is not None:
-        print("#################### ALREADY LOGGED IN ####################")
-        return redirect(url_for("logout"))
+        return redirect(url_for("index"))
+
     if request.method == "POST":
+
         user_id = check_email(
             request.form["email"],
             request.form["password"]
         )
+
         if user_id is not None:
             print("#################### LOGIN SUCCESSFUL ####################")
             return create_session(user_id)
+
         print("#################### LOGIN FAILED ####################")
         return render_template("login.html")
+
     return render_template("login.html")
 
 # Advice

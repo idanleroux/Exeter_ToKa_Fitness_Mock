@@ -1,6 +1,9 @@
 import sqlite3
 import os
 
+
+from werkzeug.security import generate_password_hash, check_password_hash
+
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
 DATABASE = os.path.join(BASE_DIR, "database.db")
 
@@ -54,23 +57,28 @@ def db_seed():
     conn = sqlite3.connect(DATABASE)
     cursor = conn.cursor()
 
-    cursor.execute("""
-        INSERT OR IGNORE INTO users
-        (email, password, account_type)
-        VALUES (?, ?, ?)
-    """, ("test@test.com", "1234", "premium"))
+    ################ DEFAULT TEST ACCOUNTS ################
 
+    hashed_one = generate_password_hash("1234")
     cursor.execute("""
         INSERT OR IGNORE INTO users
         (email, password, account_type)
         VALUES (?, ?, ?)
-    """, ("free@free.com", "1234", "free"))
+    """, ("test@test.com", hashed_one, "premium"))
 
+    hashed_two = generate_password_hash("password")
     cursor.execute("""
         INSERT OR IGNORE INTO users
         (email, password, account_type)
         VALUES (?, ?, ?)
-    """, ("bob@simple.com", "hello", "free"))
+    """, ("free@free.com", hashed_two, "free"))
+
+    hashed_three = generate_password_hash("abcd")
+    cursor.execute("""
+        INSERT OR IGNORE INTO users
+        (email, password, account_type)
+        VALUES (?, ?, ?)
+    """, ("bob@simple.com", hashed_three, "free"))
 
     for i in ["HHv", "HHV", "HHO", "HHP", "HRv", "HRV", "HRO", "HRP", "LHv", "LHV", "LHO", "LHP", "LRv", "LRV", "LRO", "LRP"]:
         cursor.execute("""
